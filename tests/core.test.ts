@@ -270,48 +270,6 @@ describe('Core', () => {
       });
     });
 
-    describe('Empty a list using the "clear" function when a node cannot be written', () => {
-      it('Singly linked list', () => {
-        const list = singlyLinkedList.list.create();
-
-        const nodes = Array.from({ length: 3 }, () =>
-          singlyLinkedList.node.create()
-        );
-
-        for (const node of nodes) {
-          singlyLinkedList.list.pushNode(list, node);
-        }
-
-        Object.freeze(nodes[1]);
-
-        expect(() => singlyLinkedList.list.clear(list)).toThrow(TypeError);
-
-        expect(list.size).toBe(0);
-        expect(list.head).toBeNull();
-        expect(list.tail).toBeNull();
-      });
-
-      it('Doubly linked list', () => {
-        const list = doublyLinkedList.list.create();
-
-        const nodes = Array.from({ length: 3 }, () =>
-          doublyLinkedList.node.create()
-        );
-
-        for (const node of nodes) {
-          doublyLinkedList.list.pushNode(list, node);
-        }
-
-        Object.freeze(nodes[1]);
-
-        expect(() => doublyLinkedList.list.clear(list)).toThrow(TypeError);
-
-        expect(list.size).toBe(0);
-        expect(list.head).toBeNull();
-        expect(list.tail).toBeNull();
-      });
-    });
-
     describe('Empty a list using the "clear" function when the node links read the list size', () => {
       it('Singly linked list', () => {
         type Node = ReturnType<typeof singlyLinkedList.node.create>;

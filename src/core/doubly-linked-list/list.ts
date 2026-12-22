@@ -28,33 +28,31 @@ export function clear<L extends IDoublyLinkedList>(instance: L) {
   let left = instance.head;
   let right = instance.tail;
 
-  try {
-    while (left && right) {
-      const nextLeft = left.next;
-      const prevRight = right.previous;
+  while (left && right) {
+    const nextLeft = left.next;
+    const prevRight = right.previous;
 
-      left.previous = null;
-      left.next = null;
+    left.previous = null;
+    left.next = null;
 
-      if (left === right) {
-        break;
-      }
-
-      right.previous = null;
-      right.next = null;
-
-      if (left === prevRight) {
-        break;
-      }
-
-      left = nextLeft;
-      right = prevRight;
+    if (left === right) {
+      break;
     }
-  } finally {
-    instance.size = 0;
-    instance.head = null;
-    instance.tail = null;
+
+    right.previous = null;
+    right.next = null;
+
+    if (left === prevRight) {
+      break;
+    }
+
+    left = nextLeft;
+    right = prevRight;
   }
+
+  instance.size = 0;
+  instance.head = null;
+  instance.tail = null;
 }
 
 /**
@@ -135,8 +133,6 @@ export function popNode<L extends IDoublyLinkedList>(instance: L) {
  * Any pointers `node` already carries are overwritten, so a node that was
  * linked elsewhere brings none of its former neighbours with it.
  *
- * The node must not already be in a list.
- *
  * - Time Complexity: `O(1)`
  * - Space Complexity: `O(1)`
  *
@@ -199,8 +195,6 @@ export function shiftNode<L extends IDoublyLinkedList>(instance: L) {
  *
  * Any pointers `node` already carries are overwritten, so a node that was
  * linked elsewhere brings none of its former neighbours with it.
- *
- * The node must not already be in a list.
  *
  * - Time Complexity: `O(1)`
  * - Space Complexity: `O(1)`

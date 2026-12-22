@@ -285,52 +285,6 @@ describe('Classes', () => {
       });
     });
 
-    describe('Empty a list using the "clear" method when a node cannot be written', () => {
-      it('Singly linked list', () => {
-        const list = new SinglyLinkedList();
-
-        const nodes = Array.from(
-          { length: 3 },
-          () => new SinglyLinkedListNode()
-        );
-
-        for (const node of nodes) {
-          list.pushNode(node);
-        }
-
-        Object.freeze(nodes[1]);
-
-        expect(() => list.clear()).toThrow(TypeError);
-
-        expect(list.size).toBe(0);
-        expect(list.head).toBeNull();
-        expect(list.tail).toBeNull();
-        expect([...list]).toHaveLength(0);
-      });
-
-      it('Doubly linked list', () => {
-        const list = new DoublyLinkedList();
-
-        const nodes = Array.from(
-          { length: 3 },
-          () => new DoublyLinkedListNode()
-        );
-
-        for (const node of nodes) {
-          list.pushNode(node);
-        }
-
-        Object.freeze(nodes[1]);
-
-        expect(() => list.clear()).toThrow(TypeError);
-
-        expect(list.size).toBe(0);
-        expect(list.head).toBeNull();
-        expect(list.tail).toBeNull();
-        expect([...list]).toHaveLength(0);
-      });
-    });
-
     describe('Add nodes to a list using the "pushNode" method, then empty the list using the "popNode" removal method', () => {
       it('Singly linked list', () => {
         const list = new SinglyLinkedList();

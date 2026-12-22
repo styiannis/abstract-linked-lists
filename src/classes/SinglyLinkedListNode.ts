@@ -25,6 +25,8 @@ export class SinglyLinkedListNode
   /**
    * Creates a new `SinglyLinkedListNode` instance.
    *
+   * If provided, `next` becomes the new node's next node.
+   *
    * @param [next=null] - The next node, or `null` if the node has no next connection.
    * @example
    * ```typescript

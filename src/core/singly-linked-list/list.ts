@@ -25,17 +25,15 @@ export function create<L extends ISinglyLinkedList>() {
 export function clear<L extends ISinglyLinkedList>(instance: L) {
   let node = instance.head;
 
-  try {
-    while (node) {
-      const next = node.next;
-      node.next = null;
-      node = next;
-    }
-  } finally {
-    instance.size = 0;
-    instance.head = null;
-    instance.tail = null;
+  while (node) {
+    const next = node.next;
+    node.next = null;
+    node = next;
   }
+
+  instance.size = 0;
+  instance.head = null;
+  instance.tail = null;
 }
 
 /**
@@ -108,8 +106,6 @@ export function popNode<L extends ISinglyLinkedList>(instance: L) {
  * The node's `next` pointer is reset to `null`, so it brings no former
  * successor with it.
  *
- * The node must not already be in a list.
- *
  * - Time Complexity: `O(1)`
  * - Space Complexity: `O(1)`
  *
@@ -169,8 +165,6 @@ export function shiftNode<L extends ISinglyLinkedList>(instance: L) {
  *
  * The node's `next` pointer is replaced by the current head, so it brings no
  * former successor with it.
- *
- * The node must not already be in a list.
  *
  * - Time Complexity: `O(1)`
  * - Space Complexity: `O(1)`

@@ -135,8 +135,6 @@ export class SinglyLinkedList<
   /**
    * Adds a node to the end of the list.
    *
-   * The node must not already be in a list.
-   *
    * @param node - The node to add.
    * @example
    * ```typescript
@@ -158,8 +156,6 @@ export class SinglyLinkedList<
 
   /**
    * Adds a node to the beginning of the list.
-   *
-   * The node must not already be in a list.
    *
    * @param node - The node to add.
    * @example
