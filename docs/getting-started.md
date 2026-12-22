@@ -266,7 +266,7 @@ interface Entry extends IDoublyLinkedListNode {
 const list = dll.create<IDoublyLinkedList<Entry>>();
 
 for (const key of ['x', 'y', 'z']) {
-  dll.pushNode(list, { ...dllNode.create<Entry>(), key });
+  dll.pushNode(list, { ...dllNode.create(), key });
 }
 
 console.log(dll.nodeAt(list, 1)?.key); // y

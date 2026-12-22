@@ -68,25 +68,26 @@ allocate class instances:
 
 ```typescript
 import {
-  doublyLinkedList,
-  type IDoublyLinkedList,
-  type IDoublyLinkedListNode,
+  singlyLinkedList,
+  type ISinglyLinkedList,
+  type ISinglyLinkedListNode,
 } from 'abstract-linked-lists';
 
-const { iterators, list: dll, node: dllNode } = doublyLinkedList;
+const { iterators, list: sll, node: sllNode } = singlyLinkedList;
 
-interface Entry extends IDoublyLinkedListNode {
+interface Entry extends ISinglyLinkedListNode {
   key: string;
 }
 
-const list = dll.create<IDoublyLinkedList<Entry>>();
+const list = sll.create<ISinglyLinkedList<Entry>>();
 
 for (const key of ['x', 'y', 'z']) {
-  dll.pushNode(list, { ...dllNode.create<Entry>(), key });
+  sll.pushNode(list, { ...sllNode.create(), key });
 }
 
 console.log(list.size, list.head?.key, list.tail?.key); // 3 x z
-console.log([...iterators.inReverseOrder(list.tail)].map((n) => n.key)); // [ 'z', 'y', 'x' ]
+const reversed = [...iterators.inReverseOrder(list.head)].map((n) => n.key);
+console.log(reversed); // [ 'z', 'y', 'x' ]
 ```
 
 A doubly linked list also fits the singly linked types. Change it only with
@@ -109,8 +110,9 @@ import {
 } from 'abstract-linked-lists';
 ```
 
-The same root exports the five abstract classes listed under [API](#api) and
-the list interfaces `ILinkedList`, `ISinglyLinkedList` and `IDoublyLinkedList`.
+The same root exports the five abstract classes listed under
+[Writing your own implementation](#writing-your-own-implementation) and the
+list interfaces `ILinkedList`, `ISinglyLinkedList` and `IDoublyLinkedList`.
 
 Each structure is additionally published under its own subpath, and each of its
 modules (`list`, `node`, `iterators`) under one more, for code that should
@@ -123,13 +125,13 @@ import { pushNode } from 'abstract-linked-lists/doubly-linked-list/list';
 console.log(pushNode === dll.list.pushNode); // true
 ```
 
+TypeScript resolves the subpaths under `moduleResolution` `node16`, `nodenext`
+or `bundler`; under `node10`, import from the root.
+
 ## API
 
 `SinglyLinkedList<N>` and `DoublyLinkedList<N>` expose the same members and
-differ only in what those cost. They extend `AbstractSinglyLinkedList<N>` and
-`AbstractDoublyLinkedList<N>`, which both extend `AbstractLinkedList<N>`. Those
-three and the two abstract node classes, `AbstractSinglyLinkedListNode` and
-`AbstractDoublyLinkedListNode`, are exported for implementations of your own.
+differ only in what those cost:
 
 | Member                         | Singly                                  | Doubly          |
 | ------------------------------ | --------------------------------------- | --------------- |
@@ -150,6 +152,8 @@ pointers in constant space.
 `clear()` sets every node's pointers to `null`, then resets `size`, `head` and
 `tail`. Visiting every node is what makes it `O(n)`.
 
+### Detaching a node
+
 `node.detach(...)` relinks the node's neighbours and resets the node's own
 pointers. It does not touch the list: `size`, `head` and `tail` keep their
 values, even when the node was the list's `head` or `tail`. On a singly linked
@@ -159,8 +163,10 @@ leaves that predecessor pointing at the node.
 
 The lists have no method that removes a node from between two others. Detaching
 it and decrementing `size` does, and
-[the getting-started guide](https://github.com/styiannis/abstract-linked-lists/blob/main/docs/getting-started.md#remove-a-node-you-are-already-holding)
+[the getting-started guide](https://github.com/styiannis/abstract-linked-lists/blob/v1.3.0/docs/getting-started.md#remove-a-node-you-are-already-holding)
 shows a function that covers the ends as well.
+
+### What happens instead of an error
 
 The library throws no errors of its own. An index that is not an integer or is
 out of range, and a removal from an empty list, return `undefined`. No call that
@@ -170,8 +176,16 @@ a node that is already in the list is not caught either, and breaks the chain.
 Nor is a value the types do not allow, passed from JavaScript: it may be
 accepted silently, or, as with `null`, JavaScript throws a `TypeError` partway
 through the call, and any changes made before it stay.
-[The FAQ](https://github.com/styiannis/abstract-linked-lists/blob/main/docs/faq.md#what-happens-instead-of-an-error)
+[The FAQ](https://github.com/styiannis/abstract-linked-lists/blob/v1.3.0/docs/faq.md#what-happens-instead-of-an-error)
 lists every such case.
+
+### Writing your own implementation
+
+`SinglyLinkedList<N>` and `DoublyLinkedList<N>` extend
+`AbstractSinglyLinkedList<N>` and `AbstractDoublyLinkedList<N>`, which both
+extend `AbstractLinkedList<N>`. Those three and the two abstract node classes,
+`AbstractSinglyLinkedListNode` and `AbstractDoublyLinkedListNode`, are exported
+for implementations of your own.
 
 ## When not to use it
 
@@ -190,7 +204,7 @@ with them.
 
 ## Documentation
 
-- [Guides, the FAQ and the architecture write-up](https://github.com/styiannis/abstract-linked-lists/tree/main/docs)
+- [Guides, the FAQ and the architecture write-up](https://github.com/styiannis/abstract-linked-lists/tree/v1.3.0/docs)
   — getting a list running, the behaviour that surprises people, and how the
   library is built.
 - [The generated API reference](https://styiannis.github.io/abstract-linked-lists/)

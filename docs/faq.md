@@ -160,8 +160,8 @@ const { list: dll, node: dllNode } = doublyLinkedList;
 
 const entries = dll.create<IDoublyLinkedList<Entry>>();
 
-dll.pushNode(entries, { ...dllNode.create<Entry>(), key: 'x' });
-dll.pushNode(entries, { ...dllNode.create<Entry>(), key: 'y' });
+dll.pushNode(entries, { ...dllNode.create(), key: 'x' });
+dll.pushNode(entries, { ...dllNode.create(), key: 'y' });
 
 console.log(entries.head?.next?.key); // y
 ```
@@ -172,7 +172,7 @@ declarations accepted any node of the base type.
 
 ### Can I pass my own type to `create`?
 
-Yes, for an interface that adds data fields, such as `Entry` above. `create`
+Yes, for an interface that adds data fields, such as `Entry`. `create`
 returns a plain object with only the list or node fields, so add the rest
 yourself, as in `{ ...dllNode.create<Entry>(), key }`. For a class, use `new`.
 
