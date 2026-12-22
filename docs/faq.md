@@ -3,7 +3,7 @@
 Behaviour that surprises readers of the API, what the library does instead of
 throwing, and the questions the package shape raises.
 
-**Last verified:** 2026-10-14 · v1.3.0
+**Last verified:** 2026-12-23 · v1.3.0
 
 ## Behaviour
 
@@ -394,7 +394,9 @@ const fixed = new SinglyLinkedList<Item>();
 ['a', 'b', 'c'].forEach((value) => fixed.pushNode(new Item(value)));
 
 const first = fixed.shiftNode();
-if (first) fixed.pushNode(first);
+if (first) {
+  fixed.pushNode(first);
+}
 
 console.log([...fixed].map((n) => n.value)); // [ 'b', 'c', 'a' ]
 ```
@@ -447,7 +449,7 @@ node you get back from `popNode` or `nodeAt` is the same object you put in.
 
 ## What happens instead of an error
 
-Nothing in `src/` throws an error of its own. There is no validation layer,
+Nothing in the library throws an error of its own. There is no validation layer,
 which keeps the operations to the pointer updates they describe and makes misuse
 silent rather than loud. These are the cases worth knowing:
 
@@ -462,10 +464,10 @@ silent rather than loud. These are the cases worth knowing:
 | singly `node.detach(null)` where `node` is not the head                              | `node` loses its `next`, so the nodes after it drop out of the chain. The list's `size` and `tail` still count them            |
 | `new DoublyLinkedListNode(previous, next)` where `previous` and `next` are in a list | the new node is linked between them, and the list's `size` does not count it                                                   |
 
-The rows that take a node share one cause, and it is deliberate: a node holds
-no reference to its list. A call handed a node therefore cannot check in
-constant time that the node belongs to the list it was called on. Giving it that
-reference would cost every node another pointer.
+The rows that leave a list inconsistent share one cause, and it is deliberate:
+a node holds no reference to its list. A call handed a node therefore cannot
+check in constant time that the node belongs to the list it was called on.
+Giving it that reference would cost every node another pointer.
 
 So these calls accept a node from another list without noticing, and act on it
 as though it were theirs. Adding it, with `pushNode` or `unshiftNode`,
@@ -481,23 +483,24 @@ purpose, because one comparison settles it:
 claims that the node is the head, and a singly linked node does not know what
 precedes it.
 
-Everywhere else, `undefined` means there was nothing at that position. It never
-means the node was a stranger.
+Where a call returns `undefined`, there was nothing at that position. No call
+reports a node from another list.
 
-The types rule out the remaining cases, so only JavaScript callers reach them:
-nothing checks arguments against the types. A value the types do not allow may
-be accepted silently. The class lists take `pushNode({})` and then hold an
-object with no `detach` method, and any truthy argument to the iterator, the
-string `'false'` included, reverses it. Or JavaScript throws a `TypeError`
-partway through the call, as `pushNode(null)` does, and any changes made before
-the error stay. Give the classes their own nodes, and start a core list from
-`create()` rather than from an empty object.
+The types rule out the remaining cases, but nothing checks arguments at
+runtime, so JavaScript callers can reach them, and so can TypeScript through a
+cast or without `strict`. Such a value is either accepted silently or makes
+JavaScript throw a `TypeError` partway through the call. The class lists take
+`pushNode({})` and then hold an object with no `detach` method, and any truthy
+argument to the iterator, the string `'false'` included, reverses it.
+`pushNode(null)` throws, and any changes made before the error stay. Give the
+classes their own nodes, and start a core list from `create()` rather than
+from an empty object.
 
 ## Environment and integration
 
 ### Does it work in the browser?
 
-Yes. `src/` references no platform API — no `process`, no `document`, no
+Yes. The library references no platform API — no `process`, no `document`, no
 `Buffer`, no timers — so the built modules run unmodified in browsers, Node,
 Deno, Bun, workers and edge runtimes. There is nothing to polyfill.
 

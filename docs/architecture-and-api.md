@@ -1,6 +1,6 @@
 # Architecture and API
 
-**Last verified:** 2026-10-14 · v1.3.0
+**Last verified:** 2026-12-23 · v1.3.0
 
 ## One pointer as the whole base
 
@@ -38,11 +38,10 @@ pointer to every node.
 
 ## Two layers
 
-`src/` divides into `core/` and `classes/`. The division is a method, not a
-convention: `core/` is written as small independent functions over plain
-objects, each with behaviour and cost that can be checked in the function
-itself. The classes, the generics and the tooling sit on top of that layer
-rather than inside it.
+`src/` divides into `core/` and `classes/`. The `core/` layer is written as
+small independent functions over plain objects, each with behaviour and cost
+that can be checked in the function itself. The classes, the generics and the
+tooling sit on top of that layer rather than inside it.
 
 ```
 src/
@@ -58,8 +57,8 @@ src/
 The `classes/` layer contains no algorithm. `DoublyLinkedList.popNode` is
 `return popNode(this)` and every other list operation follows the same pattern.
 What the layer adds is the generic parameter that carries your node subclass
-through the API, the `Symbol.iterator` implementation, and prototypes for code
-that prefers them.
+through the API, the `Symbol.iterator` implementation, and methods, so that a
+call reads `list.pushNode(node)` rather than `pushNode(list, node)`.
 
 The two layers interoperate directly, because the classes satisfy the same
 interfaces the functions accept:
@@ -173,8 +172,8 @@ Three routes, for three different intentions.
 
 **Subclass a concrete class** when the structure is right and the API is missing
 something. What the list deliberately has no notion of is a lookup — `pushNode`
-takes a node and nothing indexes it — so that is the common addition, layered
-over the removal the list already performs:
+takes a node and nothing indexes it — so a lookup is the addition shown here,
+layered over the removal the list already performs:
 
 ```typescript
 import { DoublyLinkedList, DoublyLinkedListNode } from 'abstract-linked-lists';
@@ -233,27 +232,27 @@ the ends go through them, and a node between two others is detached and counted
 out. Nothing here re-implements a pointer update the list already performs.
 
 What `IndexedList` does not cover is every way out. `popNode`, `shiftNode`,
-`clear` and a bare `detach()` all bypass the two overrides above, so a node
-removed through one of them stays in the index. A later `removeByKey` finds and
-returns it, even though it has already left the list, and decrements `size`
-again for a node that `popNode`, `shiftNode` or `clear` had already counted
-out. A subclass that must stay correct under every mutator overrides all of
-them. This example shows the delegation, not the whole maintenance burden.
+`clear` and a bare `detach()` all leave the index untouched, so a node removed
+through one of them stays in it. A later `removeByKey` finds and returns it,
+even though it has already left the list, and decrements `size` again for a
+node that `popNode`, `shiftNode` or `clear` had already counted out. A subclass
+that must stay correct under every mutator overrides all of them. This example
+shows the delegation, not the whole maintenance burden.
 
 **Implement an abstract class** when the storage or the invariants are your own
 — a list that maintains sorted order on insertion, or one whose nodes are not
 objects of yours at all. `AbstractLinkedList<N>` requires `[Symbol.iterator]`,
 `clear`, `nodeAt`, `pushNode`, `unshiftNode`, `popNode` and `shiftNode`.
 `AbstractSinglyLinkedList` and `AbstractDoublyLinkedList` add nothing but the
-node-type constraint. Every list member is common to both
-structures. The two differ in what an operation costs, not in what it is called
-or what it is passed. The abstract signature declares
-`[Symbol.iterator](reversed?: boolean)`. `for...of` passes no argument, so an
-implementation iterates forward when `reversed` is omitted.
+node-type constraint. Every list member is common to both structures. The two
+differ in what an operation costs, not in what it is called or what it is
+passed. The abstract signature declares `[Symbol.iterator](reversed?: boolean)`.
+`for...of` passes no argument, so an implementation iterates forward when
+`reversed` is omitted.
 
 The interfaces are the third route and the lightest: a type that satisfies
-`IDoublyLinkedList<N>` can be passed to every function in the `doublyLinkedList`
-namespace without inheriting from anything.
+`IDoublyLinkedList<N>` can be passed to every function in `doublyLinkedList.list`
+without inheriting from anything.
 
 ## Tooling
 

@@ -130,20 +130,21 @@ or `bundler`; under `node10`, import from the root.
 
 ## API
 
-`SinglyLinkedList<N>` and `DoublyLinkedList<N>` expose the same members and
-differ only in what those cost:
+`SinglyLinkedList<N>` and `DoublyLinkedList<N>` expose the same members, and
+their nodes the same `detach`. They differ in what those cost, and a singly
+linked `detach` takes the predecessor:
 
-| Member                         | Singly                                  | Doubly          |
-| ------------------------------ | --------------------------------------- | --------------- |
-| `size` `head` `tail`           | ✓                                       | ✓               |
-| `pushNode(node)`               | `O(1)`                                  | `O(1)`          |
-| `unshiftNode(node)`            | `O(1)`                                  | `O(1)`          |
-| `shiftNode()`                  | `O(1)`                                  | `O(1)`          |
-| `popNode()`                    | `O(n)`                                  | `O(1)`          |
-| `nodeAt(k)`                    | `O(k)`                                  | `O(min(k,n-k))` |
-| `clear()`                      | `O(n)`                                  | `O(n)`          |
-| `[Symbol.iterator](reversed?)` | `O(n)`                                  | `O(n)`          |
-| `node.detach(...)`             | `O(1)`, caller supplies the predecessor | `O(1)`          |
+| Member                         | Singly                                  | Doubly             |
+| ------------------------------ | --------------------------------------- | ------------------ |
+| `size` `head` `tail`           | ✓                                       | ✓                  |
+| `pushNode(node)`               | `O(1)`                                  | `O(1)`             |
+| `unshiftNode(node)`            | `O(1)`                                  | `O(1)`             |
+| `shiftNode()`                  | `O(1)`                                  | `O(1)`             |
+| `popNode()`                    | `O(n)`                                  | `O(1)`             |
+| `nodeAt(k)`                    | `O(k)`                                  | `O(min(k, n - k))` |
+| `clear()`                      | `O(n)`                                  | `O(n)`             |
+| `[Symbol.iterator](reversed?)` | `O(n)`                                  | `O(n)`             |
+| `node.detach(...)`             | `O(1)`, caller supplies the predecessor | `O(1)`             |
 
 Reverse iteration on a singly linked list first copies every node onto a stack,
 so it takes `O(n)` space. On a doubly linked list it follows the `previous`
@@ -173,9 +174,10 @@ out of range, and a removal from an empty list, return `undefined`. No call that
 takes a node checks that it belongs to the list: a node from another list is
 acted on as though it belonged, and both lists can be left inconsistent. Adding
 a node that is already in the list is not caught either, and breaks the chain.
-Nor is a value the types do not allow, passed from JavaScript: it may be
-accepted silently, or, as with `null`, JavaScript throws a `TypeError` partway
-through the call, and any changes made before it stay.
+A value the types do not allow, passed from JavaScript or through a cast, is
+not caught either. It may be accepted silently, or JavaScript may throw a
+`TypeError` partway through the call, as with `null`. Changes made before the
+error stay.
 [The FAQ](https://github.com/styiannis/abstract-linked-lists/blob/v1.3.0/docs/faq.md#what-happens-instead-of-an-error)
 lists every such case.
 

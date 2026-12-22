@@ -3,7 +3,7 @@
 From an empty project to a list you can add to, walk in both directions, and
 remove from wherever a node sits.
 
-**Last verified:** 2026-10-14 · v1.3.0 · Node ≥ 18.12
+**Last verified:** 2026-12-23 · v1.3.0 · Node ≥ 18.12
 
 ## Install
 
@@ -159,7 +159,8 @@ isolated, so it can be pushed straight into another list.
 
 `remove` assumes the node is in `list`. Nothing checks it, and a node from
 another list would be unlinked from that one while this one's `size` drops.
-[The FAQ](faq.md) covers what `detach()` alone leaves behind.
+[The FAQ](faq.md#size-did-not-change-when-i-called-detach) covers what
+`detach()` alone leaves behind.
 
 ## Take from either end
 
@@ -195,9 +196,9 @@ linked list both are constant time.
 ## Choose singly or doubly
 
 The two classes expose the same methods, so the choice is one of cost.
-`pushNode`, `unshiftNode`, `shiftNode` and forward iteration cost the same on a
-`SinglyLinkedList`. `popNode`, `nodeAt`, reverse iteration and removal from the
-middle do not.
+`pushNode`, `unshiftNode`, `shiftNode` and forward iteration cost the same on
+both classes. `popNode`, `nodeAt`, reverse iteration and removal from the middle
+do not.
 
 Use `SinglyLinkedList` when you add at either end, remove only at the head, and
 walk forward. It costs one pointer less per node, and that is the whole of the
@@ -277,16 +278,16 @@ console.log(
 ); // 2 [ 'x', 'y' ]
 ```
 
-A core list is the plain object `{ size, head, tail }`, with no
-`Symbol.iterator` on it. The classes add that member, over `iterators.inOrder`
-and `iterators.inReverseOrder`. Hence `iterators.inOrder(list.head)` above,
-where the class form would be `for...of`.
+A list from these functions is the plain object `{ size, head, tail }`, with
+no `Symbol.iterator` on it. The classes add that member, over
+`iterators.inOrder` and `iterators.inReverseOrder`. Hence
+`iterators.inOrder(list.head)` above, where the class form would be `for...of`.
 
-Neither form converts to the other: they operate on the same shapes, so a
-class instance can be passed to these functions, and an object like `Entry`
-satisfies `IDoublyLinkedListNode` structurally and can be handed to
-`doublyLinkedList.list` unmodified. Which one you use is a question of the style
-your project is written in — with one case where it is not a preference,
+Nothing needs converting between the two forms: they operate on the same
+shapes, so a class instance can be passed to these functions, and an object
+like `Entry` satisfies `IDoublyLinkedListNode` structurally and can be handed
+to `doublyLinkedList.list` unmodified. Which one you use is a question of the
+style your project is written in — with one case where it is not a preference,
 described in [Architecture and API](architecture-and-api.md#two-layers).
 
 ## What this page did not cover
