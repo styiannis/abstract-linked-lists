@@ -3,7 +3,10 @@ import { ISinglyLinkedListNode } from '../../types';
 /**
  * Creates a new singly linked list node instance.
  *
- * If provided, automatically connects the node with its next node.
+ * If provided, `next` becomes the new node's next node.
+ *
+ * The new node is a plain object with only the field of
+ * `ISinglyLinkedListNode` (`next`), even if `N` declares more.
  *
  * @typeParam N - The type of the node.
  * @param [next=null] - The next node, or `null` if the node has no next connection.

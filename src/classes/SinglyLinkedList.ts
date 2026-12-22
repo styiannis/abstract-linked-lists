@@ -116,7 +116,7 @@ export class SinglyLinkedList<
    * Retrieves the node at the specified index.
    *
    * @param index - The zero-based `index` of the node to retrieve.
-   * @returns The node at the specified `index`, or `undefined` if the `index` is out of bounds.
+   * @returns The node at the specified `index`, or `undefined` if the `index` is not an integer or is out of bounds.
    * @example
    * ```typescript
    * const list = new SinglyLinkedList();
@@ -134,6 +134,8 @@ export class SinglyLinkedList<
 
   /**
    * Adds a node to the end of the list.
+   *
+   * The node must not already be in a list.
    *
    * @param node - The node to add.
    * @example
@@ -156,6 +158,8 @@ export class SinglyLinkedList<
 
   /**
    * Adds a node to the beginning of the list.
+   *
+   * The node must not already be in a list.
    *
    * @param node - The node to add.
    * @example

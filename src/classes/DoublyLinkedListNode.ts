@@ -28,6 +28,8 @@ export class DoublyLinkedListNode
   /**
    * Creates a new `DoublyLinkedListNode` instance.
    *
+   * If provided, `previous.next` and `next.previous` are set to the new node.
+   *
    * @param [previous=null] - The previous node, or `null` if the node has no previous connection.
    * @param [next=null] - The next node, or `null` if the node has no next connection.
    * @example

@@ -17,10 +17,10 @@ export abstract class AbstractLinkedList<N> {
    * Returns an iterator for traversing the list.
    * Supports both forward and reverse traversal.
    *
-   * @param reversed - If `true`, the iterator will traverse the list in reverse order.
-   * @returns An iterator yielding nodes in the specified orders.
+   * @param [reversed=false] - If `true`, the iterator will traverse the list in reverse order.
+   * @returns An iterator yielding nodes in the specified order.
    */
-  abstract [Symbol.iterator](reversed: boolean): Generator<N, void, void>;
+  abstract [Symbol.iterator](reversed?: boolean): Generator<N, void, void>;
 
   /**
    * Resets the list to its initial empty state.
@@ -31,7 +31,7 @@ export abstract class AbstractLinkedList<N> {
    * Retrieves the node at the specified index.
    *
    * @param index - The zero-based `index` of the node to retrieve.
-   * @returns The node at the specified `index`, or `undefined` if the `index` is out of bounds.
+   * @returns The node at the specified `index`, or `undefined` if the `index` is not an integer or is out of bounds.
    */
   abstract nodeAt(index: number): N | undefined;
 

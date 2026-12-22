@@ -1,4 +1,6 @@
 import {
+  AbstractDoublyLinkedList,
+  AbstractSinglyLinkedList,
   DoublyLinkedList,
   DoublyLinkedListNode,
   IDoublyLinkedListNode,
@@ -283,6 +285,52 @@ describe('Classes', () => {
       });
     });
 
+    describe('Empty a list using the "clear" method when a node cannot be written', () => {
+      it('Singly linked list', () => {
+        const list = new SinglyLinkedList();
+
+        const nodes = Array.from(
+          { length: 3 },
+          () => new SinglyLinkedListNode()
+        );
+
+        for (const node of nodes) {
+          list.pushNode(node);
+        }
+
+        Object.freeze(nodes[1]);
+
+        expect(() => list.clear()).toThrow(TypeError);
+
+        expect(list.size).toBe(0);
+        expect(list.head).toBeNull();
+        expect(list.tail).toBeNull();
+        expect([...list]).toHaveLength(0);
+      });
+
+      it('Doubly linked list', () => {
+        const list = new DoublyLinkedList();
+
+        const nodes = Array.from(
+          { length: 3 },
+          () => new DoublyLinkedListNode()
+        );
+
+        for (const node of nodes) {
+          list.pushNode(node);
+        }
+
+        Object.freeze(nodes[1]);
+
+        expect(() => list.clear()).toThrow(TypeError);
+
+        expect(list.size).toBe(0);
+        expect(list.head).toBeNull();
+        expect(list.tail).toBeNull();
+        expect([...list]).toHaveLength(0);
+      });
+    });
+
     describe('Add nodes to a list using the "pushNode" method, then empty the list using the "popNode" removal method', () => {
       it('Singly linked list', () => {
         const list = new SinglyLinkedList();
@@ -458,6 +506,7 @@ describe('Classes', () => {
         expect(list.nodeAt(0)).toBeUndefined();
         expect(list.nodeAt(1)).toBeUndefined();
         expect(list.nodeAt(-1)).toBeUndefined();
+        expect(list.nodeAt(NaN)).toBeUndefined();
 
         const nodeArray: SinglyLinkedListNode[] = [];
 
@@ -468,6 +517,15 @@ describe('Classes', () => {
         }
 
         expect(list.nodeAt(NODES_SIZE)).toBeUndefined();
+
+        for (const index of [NaN, 1.5, -1.5, Infinity, -Infinity]) {
+          expect(list.nodeAt(index)).toBeUndefined();
+        }
+
+        for (const index of [null, '', '1', 1n, Symbol()]) {
+          expect(list.nodeAt(index as unknown as number)).toBeUndefined();
+        }
+        expect(list.nodeAt(-0)).toBe(nodeArray[0]);
 
         for (let i = 0; i < NODES_SIZE; i++) {
           expect(list.nodeAt(i)).toBe(nodeArray[i]);
@@ -490,6 +548,7 @@ describe('Classes', () => {
         expect(list.nodeAt(0)).toBeUndefined();
         expect(list.nodeAt(1)).toBeUndefined();
         expect(list.nodeAt(-1)).toBeUndefined();
+        expect(list.nodeAt(NaN)).toBeUndefined();
 
         const nodeArray: DoublyLinkedListNode[] = [];
 
@@ -500,6 +559,15 @@ describe('Classes', () => {
         }
 
         expect(list.nodeAt(NODES_SIZE)).toBeUndefined();
+
+        for (const index of [NaN, 1.5, -1.5, Infinity, -Infinity]) {
+          expect(list.nodeAt(index)).toBeUndefined();
+        }
+
+        for (const index of [null, '', '1', 1n, Symbol()]) {
+          expect(list.nodeAt(index as unknown as number)).toBeUndefined();
+        }
+        expect(list.nodeAt(-0)).toBe(nodeArray[0]);
 
         for (let i = 0; i < NODES_SIZE; i++) {
           expect(list.nodeAt(i)).toBe(nodeArray[i]);
@@ -603,6 +671,74 @@ describe('Classes', () => {
       });
     });
 
+    describe('For loop through an abstract class reference', () => {
+      it('Singly linked list', () => {
+        const node = new SinglyLinkedListNode();
+        const list: AbstractSinglyLinkedList = new SinglyLinkedList();
+        list.pushNode(node);
+
+        expect([...list]).toEqual([node]);
+      });
+
+      it('Doubly linked list', () => {
+        const node = new DoublyLinkedListNode();
+        const list: AbstractDoublyLinkedList = new DoublyLinkedList();
+        list.pushNode(node);
+
+        expect([...list]).toEqual([node]);
+      });
+
+      it('Subclass written outside the package', () => {
+        class ArrayList extends AbstractSinglyLinkedList<SinglyLinkedListNode> {
+          private nodes: SinglyLinkedListNode[] = [];
+
+          *[Symbol.iterator](reversed = false) {
+            yield* reversed ? [...this.nodes].reverse() : this.nodes;
+          }
+
+          clear() {
+            this.nodes = [];
+          }
+
+          nodeAt(index: number) {
+            return this.nodes[index];
+          }
+
+          pushNode(node: SinglyLinkedListNode) {
+            this.nodes.push(node);
+          }
+
+          unshiftNode(node: SinglyLinkedListNode) {
+            this.nodes.unshift(node);
+          }
+
+          popNode() {
+            return this.nodes.pop();
+          }
+
+          shiftNode() {
+            return this.nodes.shift();
+          }
+        }
+
+        const nodes = [new SinglyLinkedListNode(), new SinglyLinkedListNode()];
+        const list: AbstractSinglyLinkedList<SinglyLinkedListNode> =
+          new ArrayList();
+        nodes.forEach((node) => list.pushNode(node));
+
+        const seen: SinglyLinkedListNode[] = [];
+
+        for (const node of list) {
+          seen.push(node);
+        }
+
+        expect(arraysEqual(seen, nodes)).toBe(true);
+        expect(
+          arraysEqual([...list[Symbol.iterator](true)], [...nodes].reverse())
+        ).toBe(true);
+      });
+    });
+
     describe('Create an iterator, modify the list, and then iterate', () => {
       it('Singly linked list', () => {
         const list = new SinglyLinkedList();
@@ -633,6 +769,28 @@ describe('Classes', () => {
         list.shiftNode();
 
         expect(arraysEqual([...fromRemoved], [newHead])).toBe(true);
+      });
+
+      it('Singly linked list, reverse walk cleared after its first node', () => {
+        const list = new SinglyLinkedList();
+        const nodeArray: SinglyLinkedListNode[] = [];
+
+        for (let i = 0; i < 3; i++) {
+          const n = new SinglyLinkedListNode();
+          nodeArray[i] = n;
+          list.pushNode(n);
+        }
+
+        // The reverse walk copies every node onto a stack on its first step.
+        const seen: SinglyLinkedListNode[] = [];
+
+        for (const node of list[Symbol.iterator](true)) {
+          seen.push(node);
+          if (seen.length === 1) list.clear();
+        }
+
+        expect(arraysEqual(seen, [...nodeArray].reverse())).toBe(true);
+        expect(list.size).toBe(0);
       });
 
       it('Doubly linked list', () => {

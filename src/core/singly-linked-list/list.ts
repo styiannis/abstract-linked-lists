@@ -3,6 +3,9 @@ import { ISinglyLinkedList } from '../../types';
 /**
  * Creates a new singly linked list instance.
  *
+ * The new list is a plain object with only the fields of `ISinglyLinkedList`
+ * (`size`, `head` and `tail`), even if `L` declares more.
+ *
  * @typeParam L - The type of the list.
  * @returns A new singly linked list instance.
  */
@@ -22,15 +25,17 @@ export function create<L extends ISinglyLinkedList>() {
 export function clear<L extends ISinglyLinkedList>(instance: L) {
   let node = instance.head;
 
-  while (node) {
-    const next = node.next;
-    node.next = null;
-    node = next;
+  try {
+    while (node) {
+      const next = node.next;
+      node.next = null;
+      node = next;
+    }
+  } finally {
+    instance.size = 0;
+    instance.head = null;
+    instance.tail = null;
   }
-
-  instance.size = 0;
-  instance.head = null;
-  instance.tail = null;
 }
 
 /**
@@ -42,13 +47,13 @@ export function clear<L extends ISinglyLinkedList>(instance: L) {
  * @typeParam L - The type of the list.
  * @param instance - The list instance.
  * @param index - The zero-based `index` of the node to retrieve.
- * @returns The node at the specified `index`, or `undefined` if the `index` is out of bounds.
+ * @returns The node at the specified `index`, or `undefined` if the `index` is not an integer or is out of bounds.
  */
 export function nodeAt<L extends ISinglyLinkedList>(
   instance: L,
   index: number
 ) {
-  if (0 > index || instance.size - 1 < index) {
+  if (!Number.isInteger(index) || index < 0 || index >= instance.size) {
     return undefined;
   }
 
@@ -102,6 +107,8 @@ export function popNode<L extends ISinglyLinkedList>(instance: L) {
  *
  * The node's `next` pointer is reset to `null`, so it brings no former
  * successor with it.
+ *
+ * The node must not already be in a list.
  *
  * - Time Complexity: `O(1)`
  * - Space Complexity: `O(1)`
@@ -162,6 +169,8 @@ export function shiftNode<L extends ISinglyLinkedList>(instance: L) {
  *
  * The node's `next` pointer is replaced by the current head, so it brings no
  * former successor with it.
+ *
+ * The node must not already be in a list.
  *
  * - Time Complexity: `O(1)`
  * - Space Complexity: `O(1)`

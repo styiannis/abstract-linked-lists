@@ -3,6 +3,9 @@ import { IDoublyLinkedList } from '../../types';
 /**
  * Creates a new doubly linked list instance.
  *
+ * The new list is a plain object with only the fields of `IDoublyLinkedList`
+ * (`size`, `head` and `tail`), even if `L` declares more.
+ *
  * @typeParam L - The type of the list.
  * @returns A new doubly linked list instance.
  */
@@ -25,31 +28,33 @@ export function clear<L extends IDoublyLinkedList>(instance: L) {
   let left = instance.head;
   let right = instance.tail;
 
-  while (left && right) {
-    const nextLeft = left.next;
-    const prevRight = right.previous;
+  try {
+    while (left && right) {
+      const nextLeft = left.next;
+      const prevRight = right.previous;
 
-    left.previous = null;
-    left.next = null;
+      left.previous = null;
+      left.next = null;
 
-    if (left === right) {
-      break;
+      if (left === right) {
+        break;
+      }
+
+      right.previous = null;
+      right.next = null;
+
+      if (left === prevRight) {
+        break;
+      }
+
+      left = nextLeft;
+      right = prevRight;
     }
-
-    right.previous = null;
-    right.next = null;
-
-    if (left === prevRight) {
-      break;
-    }
-
-    left = nextLeft;
-    right = prevRight;
+  } finally {
+    instance.size = 0;
+    instance.head = null;
+    instance.tail = null;
   }
-
-  instance.size = 0;
-  instance.head = null;
-  instance.tail = null;
 }
 
 /**
@@ -63,13 +68,13 @@ export function clear<L extends IDoublyLinkedList>(instance: L) {
  * @typeParam L - The type of the list.
  * @param instance - The list instance.
  * @param index - The zero-based `index` of the node to retrieve.
- * @returns The node at the specified `index`, or `undefined` if the `index` is out of bounds.
+ * @returns The node at the specified `index`, or `undefined` if the `index` is not an integer or is out of bounds.
  */
 export function nodeAt<L extends IDoublyLinkedList>(
   instance: L,
   index: number
 ) {
-  if (0 > index || instance.size - 1 < index) {
+  if (!Number.isInteger(index) || index < 0 || index >= instance.size) {
     return undefined;
   }
 
@@ -129,6 +134,8 @@ export function popNode<L extends IDoublyLinkedList>(instance: L) {
  *
  * Any pointers `node` already carries are overwritten, so a node that was
  * linked elsewhere brings none of its former neighbours with it.
+ *
+ * The node must not already be in a list.
  *
  * - Time Complexity: `O(1)`
  * - Space Complexity: `O(1)`
@@ -192,6 +199,8 @@ export function shiftNode<L extends IDoublyLinkedList>(instance: L) {
  *
  * Any pointers `node` already carries are overwritten, so a node that was
  * linked elsewhere brings none of its former neighbours with it.
+ *
+ * The node must not already be in a list.
  *
  * - Time Complexity: `O(1)`
  * - Space Complexity: `O(1)`

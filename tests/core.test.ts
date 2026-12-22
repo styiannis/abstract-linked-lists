@@ -269,6 +269,110 @@ describe('Core', () => {
         }
       });
     });
+
+    describe('Empty a list using the "clear" function when a node cannot be written', () => {
+      it('Singly linked list', () => {
+        const list = singlyLinkedList.list.create();
+
+        const nodes = Array.from({ length: 3 }, () =>
+          singlyLinkedList.node.create()
+        );
+
+        for (const node of nodes) {
+          singlyLinkedList.list.pushNode(list, node);
+        }
+
+        Object.freeze(nodes[1]);
+
+        expect(() => singlyLinkedList.list.clear(list)).toThrow(TypeError);
+
+        expect(list.size).toBe(0);
+        expect(list.head).toBeNull();
+        expect(list.tail).toBeNull();
+      });
+
+      it('Doubly linked list', () => {
+        const list = doublyLinkedList.list.create();
+
+        const nodes = Array.from({ length: 3 }, () =>
+          doublyLinkedList.node.create()
+        );
+
+        for (const node of nodes) {
+          doublyLinkedList.list.pushNode(list, node);
+        }
+
+        Object.freeze(nodes[1]);
+
+        expect(() => doublyLinkedList.list.clear(list)).toThrow(TypeError);
+
+        expect(list.size).toBe(0);
+        expect(list.head).toBeNull();
+        expect(list.tail).toBeNull();
+      });
+    });
+
+    describe('Empty a list using the "clear" function when the node links read the list size', () => {
+      it('Singly linked list', () => {
+        type Node = ReturnType<typeof singlyLinkedList.node.create>;
+        const list = singlyLinkedList.list.create();
+        const links: { next: Node | null }[] = [];
+
+        for (let i = 0; i < 3; i++) {
+          const node = singlyLinkedList.node.create();
+          const link = { next: node.next };
+          links.push(link);
+
+          Object.defineProperty(node, 'next', {
+            get: () => (list.size > 0 ? link.next : null),
+            set: (value: Node | null) => {
+              link.next = value;
+            },
+          });
+
+          singlyLinkedList.list.pushNode(list, node);
+        }
+
+        singlyLinkedList.list.clear(list);
+
+        expect(list.size).toBe(0);
+        expect(list.head).toBeNull();
+        expect(list.tail).toBeNull();
+        expect(links.every((link) => link.next === null)).toBe(true);
+      });
+
+      it('Doubly linked list', () => {
+        type Node = ReturnType<typeof doublyLinkedList.node.create>;
+        const list = doublyLinkedList.list.create();
+        const links: { previous: Node | null; next: Node | null }[] = [];
+
+        for (let i = 0; i < 3; i++) {
+          const node = doublyLinkedList.node.create();
+          const link = { previous: node.previous, next: node.next };
+          links.push(link);
+
+          for (const key of ['previous', 'next'] as const) {
+            Object.defineProperty(node, key, {
+              get: () => (list.size > 0 ? link[key] : null),
+              set: (value: Node | null) => {
+                link[key] = value;
+              },
+            });
+          }
+
+          doublyLinkedList.list.pushNode(list, node);
+        }
+
+        doublyLinkedList.list.clear(list);
+
+        expect(list.size).toBe(0);
+        expect(list.head).toBeNull();
+        expect(list.tail).toBeNull();
+        expect(
+          links.every((link) => link.previous === null && link.next === null)
+        ).toBe(true);
+      });
+    });
   });
 
   describe('Iterators', () => {

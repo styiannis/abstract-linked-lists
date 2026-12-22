@@ -3,7 +3,10 @@ import { IDoublyLinkedListNode } from '../../types';
 /**
  * Creates a new doubly linked list node instance.
  *
- * If provided, automatically connects the node with its previous and next nodes.
+ * If provided, `previous.next` and `next.previous` are set to the new node.
+ *
+ * The new node is a plain object with only the fields of
+ * `IDoublyLinkedListNode` (`previous` and `next`), even if `N` declares more.
  *
  * @typeParam N - The type of the node.
  * @param [previous=null] - The previous node, or `null` if the node has no previous connection.
