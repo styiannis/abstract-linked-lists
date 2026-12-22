@@ -49,7 +49,9 @@ console.log(queue.tail?.payload); // upload
 `pushNode` appends and `unshiftNode` prepends, both in constant time. Pass your
 class as the generic parameter, the way `DoublyLinkedList<Job>` does above:
 `head`, `tail`, `nodeAt` and the iterators then hand back a `Job` rather than a
-bare node.
+bare node. A node can be in one list, once: to move it, remove it first.
+[The FAQ](faq.md#can-i-move-a-node-within-its-list-by-pushing-it-again) shows
+what happens otherwise.
 
 ## Walk it
 
@@ -91,8 +93,8 @@ console.log(queue.nodeAt(7)); // undefined
 ```
 
 `nodeAt` on a doubly linked list starts from whichever end is closer, so
-reaching index `k` costs `O(min(k, n - k))`. An index outside the list returns
-`undefined`. The library does not throw.
+reaching index `k` costs `O(min(k, n - k))`. An index outside the list, or one
+that is not an integer, returns `undefined`.
 
 ## Remove a node you are already holding
 
@@ -234,11 +236,11 @@ console.log(
 ); // 2 [ 1, 3 ]
 ```
 
-With the predecessor in hand, as `first` is here, the unlinking is constant time.
-Without it, the walk that finds it is `O(n)`, and that walk is what the doubly
-linked `previous` pointer saves. Had `second` been the tail, `detach` would have
-left `list.tail` pointing at it. `popNode` removes a tail correctly, but walks
-from `head` to find its predecessor.
+With the predecessor in hand, as `first` is here, the unlinking is constant
+time. Without it, the walk that finds it is `O(n)`, and that walk is what the
+doubly linked `previous` pointer saves. Had `second` been the tail, `detach`
+would have left `list.tail` pointing at it. `popNode` removes a tail correctly,
+but walks from `head` to find its predecessor.
 
 ## The same operations without the classes
 

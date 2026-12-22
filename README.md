@@ -57,7 +57,8 @@ for (const node of queue[Symbol.iterator](true)) {
 ```
 
 The generic parameter carries the subclass through, so `head`, `tail`, `nodeAt`
-and the iterators all return `TaskNode`.
+and the iterators all return `TaskNode`. Push nodes through that type: assigned
+to a plain `DoublyLinkedList`, the same list accepts any node.
 
 ## Two layers over the same structures
 
@@ -87,6 +88,9 @@ for (const key of ['x', 'y', 'z']) {
 console.log(list.size, list.head?.key, list.tail?.key); // 3 x z
 console.log([...iterators.inReverseOrder(list.tail)].map((n) => n.key)); // [ 'z', 'y', 'x' ]
 ```
+
+A doubly linked list also fits the singly linked types. Change it only with
+`doublyLinkedList`, since the singly linked functions update `next` alone.
 
 ## Importing
 
@@ -158,10 +162,14 @@ it and decrementing `size` does, and
 [the getting-started guide](https://github.com/styiannis/abstract-linked-lists/blob/main/docs/getting-started.md#remove-a-node-you-are-already-holding)
 shows a function that covers the ends as well.
 
-Nothing in the library throws. An index out of range, or a removal from an
-empty list, returns `undefined`. No call that takes a node checks that it
-belongs to the list: a node from another list is acted on as though it
-belonged, and both lists can be left inconsistent.
+The library throws no errors of its own. An index that is not an integer or is
+out of range, and a removal from an empty list, return `undefined`. No call that
+takes a node checks that it belongs to the list: a node from another list is
+acted on as though it belonged, and both lists can be left inconsistent. Adding
+a node that is already in the list is not caught either, and breaks the chain.
+Nor is a value the types do not allow, passed from JavaScript: it may be
+accepted silently, or, as with `null`, JavaScript throws a `TypeError` partway
+through the call, and any changes made before it stay.
 [The FAQ](https://github.com/styiannis/abstract-linked-lists/blob/main/docs/faq.md#what-happens-instead-of-an-error)
 lists every such case.
 

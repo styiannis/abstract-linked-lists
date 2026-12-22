@@ -109,7 +109,9 @@ console.log(n1.next, n2.previous); // null null
 ```
 
 No node leaves the list still pointing into it. Holding a reference to one of
-them does not keep the rest of the old list in memory.
+them does not keep the rest of the old list in memory. This assumes each node is
+in one list only: `clear` follows the links, and a node shared with another list
+leads it into that one.
 
 ### Why is `node.next` typed as the base class instead of my subclass?
 
@@ -167,6 +169,45 @@ console.log(entries.head?.next?.key); // y
 Narrowing tightens rather than loosens: afterwards, assigning any node that is
 not a `Job` (or an `Entry`) to `next` is a compile error, where the base
 declarations accepted any node of the base type.
+
+### Can I pass my own type to `create`?
+
+Yes, for an interface that adds data fields, such as `Entry` above. `create`
+returns a plain object with only the list or node fields, so add the rest
+yourself, as in `{ ...dllNode.create<Entry>(), key }`. For a class, use `new`.
+
+### Can I assign a `DoublyLinkedList<Job>` to a `DoublyLinkedList`?
+
+Yes, as with any TypeScript type. Through the wider type, though, any
+`DoublyLinkedListNode` can be pushed, and the list keeps its `Job` type:
+
+```typescript
+import { DoublyLinkedList, DoublyLinkedListNode } from 'abstract-linked-lists';
+
+class Job extends DoublyLinkedListNode {
+  constructor(public readonly id: string) {
+    super();
+  }
+}
+
+const jobs = new DoublyLinkedList<Job>();
+const nodes: DoublyLinkedList = jobs;
+
+nodes.pushNode(new DoublyLinkedListNode());
+
+console.log(jobs.head?.id); // undefined, although typed as a string
+```
+
+Push nodes through the list's own type.
+
+### Can I use the singly linked functions on a doubly linked list?
+
+TypeScript allows it, because a doubly linked list also fits the singly linked
+types. Reading works: `singlyLinkedList.iterators.inOrder` and
+`singlyLinkedList.list.nodeAt` follow `next` alone. The singly linked functions
+that change a list, though, update only `next` and leave `previous` pointing at
+the old neighbours. Change a doubly linked list with `doublyLinkedList.list` or
+with its own methods.
 
 ### How do I iterate in reverse?
 
@@ -245,6 +286,9 @@ works differently. It first copies every node onto a stack, then walks the stack
 rather than the links. Removals made during the walk do not affect it: it never
 stops early, and it still visits nodes removed after it started.
 
+An iterator starts from the node that was `head` (or `tail`) when it was
+created, so create it after changing the ends of the list, not before.
+
 In every case, to remove the node you are on safely, iterate over a snapshot:
 `for (const n of [...list])`.
 
@@ -309,10 +353,55 @@ console.log([...list].map((n) => n.value)); // [ 9 ]
 console.log(stray.next); // null
 ```
 
-Only the pushed node's own pointers change. If it was still in another list,
-that list and the neighbours it had there continue pointing at it, as in
+Apart from the pushed node, only the old end of the list changes, to link to
+it. If it was still in another list, that list and the neighbours it had there
+continue pointing at it, as in
 [the previous question](#can-the-same-node-be-in-two-lists-at-once). To move a
 node, remove it from its list first and then push it into the new one.
+
+### Can I move a node within its list by pushing it again?
+
+No. `pushNode` and `unshiftNode` do not check whether the node is already in
+the list, so adding it a second time leaves it in two places at once:
+
+```typescript
+import { SinglyLinkedList, SinglyLinkedListNode } from 'abstract-linked-lists';
+
+class Item extends SinglyLinkedListNode {
+  constructor(public readonly value: string) {
+    super();
+  }
+}
+
+const list = new SinglyLinkedList<Item>();
+['a', 'b', 'c'].forEach((value) => list.pushNode(new Item(value)));
+
+list.pushNode(list.head!); // meant to move 'a' to the end
+
+console.log(list.size); // 4
+console.log([...list].map((n) => n.value)); // [ 'a' ]
+```
+
+`size` counts `a` twice, and `a` lost its link to `b`, so `b` and `c` can no
+longer be reached from `head`. Other placements lose nodes as well, or create a
+loop. Pushing the tail again makes it point at itself, and then iteration and
+the singly linked `popNode` never end.
+
+Take the node out first, then add it back:
+
+```typescript
+const fixed = new SinglyLinkedList<Item>();
+['a', 'b', 'c'].forEach((value) => fixed.pushNode(new Item(value)));
+
+const first = fixed.shiftNode();
+if (first) fixed.pushNode(first);
+
+console.log([...fixed].map((n) => n.value)); // [ 'b', 'c', 'a' ]
+```
+
+`shiftNode` and `popNode` remove an end node. For a node in the middle, use the
+function in
+[Getting started](getting-started.md#remove-a-node-you-are-already-holding).
 
 ### Why did constructing a node change the nodes I passed to it?
 
@@ -346,7 +435,9 @@ The constructor links, but it does not insert. It does not look at what the
 nodes passed to it were already linked to. If `a` is followed by `b` and only
 `a` is passed, `a.next` becomes the new node, which has no `next` of its own, so
 the chain from `a` ends there, while `b.previous` still points at `a`. To place
-a node between two others, pass both.
+a node between two others, pass both, and pass two nodes that are next to each
+other. The constructor does not know about lists either: `size`, `head` and
+`tail` keep their values.
 
 ### Does the list copy or own my objects?
 
@@ -356,29 +447,33 @@ node you get back from `popNode` or `nodeAt` is the same object you put in.
 
 ## What happens instead of an error
 
-Nothing in `src/` throws. There is no validation layer and no `TypeError` to
-catch, which keeps the operations to the pointer updates they describe and makes
-misuse silent rather than loud. These are the cases worth knowing:
+Nothing in `src/` throws an error of its own. There is no validation layer,
+which keeps the operations to the pointer updates they describe and makes misuse
+silent rather than loud. These are the cases worth knowing:
 
-| Call                                                                                 | Result                                                                                                              |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `nodeAt(i)` with `i < 0` or `i >= size`                                              | `undefined`                                                                                                         |
-| `popNode()` or `shiftNode()` on an empty list                                        | `undefined`                                                                                                         |
-| `pushNode(node)` where `node` is still in another list                               | `node`'s pointers are overwritten, and the list it came from still leads to it                                      |
-| `node.detach(...)` on a node that is already detached                                | nothing happens                                                                                                     |
-| singly `node.detach(predecessor)` where `predecessor.next` is not `node`             | nothing happens. The call checks this before relinking                                                              |
-| singly `node.detach(null)` where `node` is not the head                              | `node` loses its `next`, so the nodes after it drop out of the chain. The list's `size` and `tail` still count them |
-| `new DoublyLinkedListNode(previous, next)` where `previous` and `next` are in a list | the new node is linked between them, and the list's `size` does not count it                                        |
+| Call                                                                                 | Result                                                                                                                         |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `nodeAt(i)` with `i` not an integer, `i < 0` or `i >= size`                          | `undefined`                                                                                                                    |
+| `popNode()` or `shiftNode()` on an empty list                                        | `undefined`                                                                                                                    |
+| `pushNode(node)` where `node` is still in another list                               | `node`'s pointers are overwritten, and the list it came from still leads to it                                                 |
+| `pushNode(node)` or `unshiftNode(node)` where `node` is already in this list         | `size` counts `node` twice, and the chain loses nodes or loops. On a loop, iteration and the singly linked `popNode` never end |
+| `node.detach(...)` on a node that is already detached                                | nothing happens                                                                                                                |
+| singly `node.detach(predecessor)` where `predecessor.next` is not `node`             | nothing happens. The call checks this before relinking                                                                         |
+| singly `node.detach(null)` where `node` is not the head                              | `node` loses its `next`, so the nodes after it drop out of the chain. The list's `size` and `tail` still count them            |
+| `new DoublyLinkedListNode(previous, next)` where `previous` and `next` are in a list | the new node is linked between them, and the list's `size` does not count it                                                   |
 
 The rows that take a node share one cause, and it is deliberate: a node holds
 no reference to its list. A call handed a node therefore cannot check in
-constant time that the node belongs to the list it was called on. Giving it that reference would cost
-every node another pointer.
+constant time that the node belongs to the list it was called on. Giving it that
+reference would cost every node another pointer.
 
 So these calls accept a node from another list without noticing, and act on it
 as though it were theirs. Adding it, with `pushNode` or `unshiftNode`,
 overwrites its pointers while the list it came from still points at it — see
 [the question on sharing a node](#can-the-same-node-be-in-two-lists-at-once).
+For the same reason, adding a node that is already in the list goes unnoticed —
+see
+[the question on moving a node](#can-i-move-a-node-within-its-list-by-pushing-it-again).
 
 One call is an exception. The singly linked `detach(predecessor)` checks, on
 purpose, because one comparison settles it:
@@ -388,6 +483,15 @@ precedes it.
 
 Everywhere else, `undefined` means there was nothing at that position. It never
 means the node was a stranger.
+
+The types rule out the remaining cases, so only JavaScript callers reach them:
+nothing checks arguments against the types. A value the types do not allow may
+be accepted silently. The class lists take `pushNode({})` and then hold an
+object with no `detach` method, and any truthy argument to the iterator, the
+string `'false'` included, reverses it. Or JavaScript throws a `TypeError`
+partway through the call, as `pushNode(null)` does, and any changes made before
+the error stay. Give the classes their own nodes, and start a core list from
+`create()` rather than from an empty object.
 
 ## Environment and integration
 

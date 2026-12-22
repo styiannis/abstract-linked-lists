@@ -248,8 +248,8 @@ objects of yours at all. `AbstractLinkedList<N>` requires `[Symbol.iterator]`,
 node-type constraint. Every list member is common to both
 structures. The two differ in what an operation costs, not in what it is called
 or what it is passed. The abstract signature declares
-`[Symbol.iterator](reversed: boolean)`, so an implementation accepts the
-argument even though `for...of` never passes it.
+`[Symbol.iterator](reversed?: boolean)`. `for...of` passes no argument, so an
+implementation iterates forward when `reversed` is omitted.
 
 The interfaces are the third route and the lightest: a type that satisfies
 `IDoublyLinkedList<N>` can be passed to every function in the `doublyLinkedList`
@@ -266,8 +266,8 @@ label their output by extension — `.mjs` and `.d.mts` on the ES side, `.cjs` a
 
 Two scripts check the result. `check-declared-paths` verifies that every path
 declared in `package.json` under `source`, `main`, `module`, `types` and
-`exports` exists, and that each entry point carries the extension of the module system it is
-declared for. `check-dist-loads` loads the two built root files, the CommonJS
-one with `require` and the ES one with `import`. Jest covers both layers, and
-`npm run verify` runs the type check, the linter, the build and both checks in
-σσσσσsequence.
+`exports` exists, and that each entry point carries the extension of the module
+system it is declared for. `check-dist-loads` loads the two built root files,
+the CommonJS one with `require` and the ES one with `import`. Jest covers both
+layers, and `npm run verify` runs the type check, the linter, the build and both
+checks in sequence.
