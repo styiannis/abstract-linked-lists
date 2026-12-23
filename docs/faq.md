@@ -501,8 +501,8 @@ from an empty object.
 ### Does it work in the browser?
 
 Yes. The library references no platform API — no `process`, no `document`, no
-`Buffer`, no timers — so the built modules run unmodified in browsers, Node,
-Deno, Bun, workers and edge runtimes. There is nothing to polyfill.
+`Buffer`, no timers — so the built modules run unmodified in any browser that
+supports ES2022, and in Node, Bun, workers and edge runtimes.
 
 ### ESM or CommonJS?
 
@@ -538,10 +538,10 @@ export.
 
 ### Will unused parts be dropped from my bundle?
 
-The package declares `"sideEffects": false` and ships an ES build that keeps one
-module per source file, so a bundler that performs tree-shaking removes what you
-do not import. Importing `SinglyLinkedList` alone does not pull in the doubly
-linked list.
+The package declares `"sideEffects": false` and ships an ES build that keeps the
+source modules separate, so a bundler that performs tree-shaking removes what
+you do not import. Importing `SinglyLinkedList` alone does not pull in the
+doubly linked list.
 
 ### What does it depend on at runtime?
 

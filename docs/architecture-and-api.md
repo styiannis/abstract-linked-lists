@@ -40,8 +40,8 @@ pointer to every node.
 
 `src/` divides into `core/` and `classes/`. The `core/` layer is written as
 small independent functions over plain objects, each with behaviour and cost
-that can be checked in the function itself. The classes, the generics and the
-tooling sit on top of that layer rather than inside it.
+that can be checked in the function itself. The classes and the tooling sit on
+top of that layer rather than inside it.
 
 ```
 src/
@@ -56,9 +56,10 @@ src/
 
 The `classes/` layer contains no algorithm. `DoublyLinkedList.popNode` is
 `return popNode(this)` and every other list operation follows the same pattern.
-What the layer adds is the generic parameter that carries your node subclass
-through the API, the `Symbol.iterator` implementation, and methods, so that a
-call reads `list.pushNode(node)` rather than `pushNode(list, node)`.
+What the layer adds is a generic parameter that names the node type itself
+(`DoublyLinkedList<Item>`, where the list functions take
+`IDoublyLinkedList<Item>`), the `Symbol.iterator` implementation, and methods,
+so that a call reads `list.pushNode(node)` rather than `pushNode(list, node)`.
 
 The two layers interoperate directly, because the classes satisfy the same
 interfaces the functions accept:
@@ -259,9 +260,9 @@ without inheriting from anything.
 TypeScript 5.9 in `strict` mode with `exactOptionalPropertyTypes` and
 `noUncheckedIndexedAccess`. Rollup runs four times: the ES build, the CommonJS
 build, and a declaration tree for each of them. All four run with
-`preserveModules`, so the output mirrors `src/` file for file, and all four
-label their output by extension — `.mjs` and `.d.mts` on the ES side, `.cjs` and
-`.d.cts` on the CommonJS side.
+`preserveModules`, so the output keeps the layout of `src/`, minus the files
+that would come out empty, and all four label their output by extension — `.mjs`
+and `.d.mts` on the ES side, `.cjs` and `.d.cts` on the CommonJS side.
 
 Two scripts check the result. `check-declared-paths` verifies that every path
 declared in `package.json` under `source`, `main`, `module`, `types` and
